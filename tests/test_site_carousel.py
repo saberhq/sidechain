@@ -129,6 +129,7 @@ def test_build_refuses_a_slide_without_alt_or_file(tmp_path, bad, said):
 def test_title_accent_wraps_each_named_part_of_the_heading_only(built):
     html = (built / "index.html").read_text()
     acc = '<span class="sc-title-accent">%s</span>'
-    assert f'<h1 class="sq-article-title">A row {acc % "OR"} two of pictures{acc % "!?"}</h1>' in html
-    assert html.count("sc-title-accent") == 2
+    mark = '<span class="sc-title-accent sc-title-accent--mark">!?</span>'
+    assert f'<h1 class="sq-article-title">A row {acc % "OR"} two of pictures{mark}</h1>' in html
+    assert html.count('<span class="sc-title-accent') == 2
     assert re.search(r"<title>[^<]*A row OR two of pictures!\?[^<]*</title>", html)

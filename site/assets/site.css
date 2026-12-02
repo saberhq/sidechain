@@ -501,6 +501,8 @@ a.sc-pt.is-chosen { background: var(--ink); box-shadow: 0 0 0 2px var(--paper), 
   color: var(--accent); font-style: italic; font-weight: 500; letter-spacing: 0;
   font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 }
+/* punctuation set apart stands a thin space off the word before it */
+.sq-article-title .sc-title-accent--mark { margin-left: 0.18em; }
 
 
 @media (max-width: 900px) {

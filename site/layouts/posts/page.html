@@ -13,11 +13,10 @@
         {{- if not (reflect.IsSlice .) }}{{ $accents = slice . }}{{ end -}}
         {{- range $accents -}}
           {{- $a := . | htmlEscape -}}
-          {{- $span := printf `<span class="sc-title-accent">%s</span>` $a -}}
           {{- if findRE `^\w+$` $a -}}
-            {{- $h = replaceRE (printf `\b%s\b` $a) $span $h 1 -}}
+            {{- $h = replaceRE (printf `\b%s\b` $a) (printf `<span class="sc-title-accent">%s</span>` $a) $h 1 -}}
           {{- else -}}
-            {{- $h = replace $h $a $span 1 -}}
+            {{- $h = replace $h $a (printf `<span class="sc-title-accent sc-title-accent--mark">%s</span>` $a) 1 -}}
           {{- end -}}
         {{- end -}}
         {{- $head = printf "%s%s%s</h1>%s" (index $parts 0) $open $h (delimit (after 1 $tail) "</h1>") -}}
