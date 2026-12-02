@@ -1,1 +1,3 @@
-{{ .Inner }}
+{{ .Inner }}{{ with .Get "caption" }}
+
+{{ . }}{{ end }}

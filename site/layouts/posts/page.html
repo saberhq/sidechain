@@ -1,7 +1,12 @@
 {{ define "main" }}
 <article class="sq-article">
   <div class="sq-article-wrap">
-    {{ partial "saberhq/post-head.html" . }}
+    {{- /* `title_accent`: one word of the title drawn in the page's colour. */ -}}
+    {{- $head := partial "saberhq/post-head.html" . -}}
+    {{- with .Params.title_accent -}}
+      {{- $head = replaceRE (printf `(<h1 class="sq-article-title">.*?)\b(%s)\b` (. | htmlEscape)) `$1<span class="sc-title-accent">$2</span>` $head 1 -}}
+    {{- end }}
+    {{ $head | safeHTML }}
     {{ partial "saberhq/post-contents.html" . }}
     <div class="sq-prose">
       {{ .Content }}

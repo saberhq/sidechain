@@ -418,35 +418,86 @@ a.sc-pt.is-chosen { background: var(--ink); box-shadow: 0 0 0 2px var(--paper), 
 .sq-prose .mermaid svg { max-width: 100%; height: auto; }
 
 /* ---------- A row of pictures ----------
-   The carousel shortcode: one picture in view, the row scrolls sideways and snaps to each.
-   assets/carousel.js shows the bar under it; without scripts the row still scrolls. */
-.sc-carousel { margin: 26px 0; }
+   The carousel shortcode: one picture in view, lifted off the page by its shadow, with no frame of its own. The row
+   scrolls sideways and snaps to each picture. assets/carousel.js shows the two arrows and the counter and opens a
+   picture larger over the page; without scripts the row still scrolls and a picture opens as a file. */
+.sq-prose .sc-carousel { margin: 30px 0 34px; }
+.sc-carousel-stage { position: relative; }
 .sq-prose .sc-carousel-track {
-  position: relative; display: flex; gap: var(--space-4); margin: 0; padding: 0 0 8px; list-style: none;
+  display: flex; margin: 0; padding: 0; list-style: none;
   overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
-.sq-prose .sc-carousel-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.sq-prose .sc-slide { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
-.sq-prose .sc-slide figure { margin: 0; }
-.sc-slide a {
-  display: block; aspect-ratio: var(--sc-ratio, 16 / 10); overflow: hidden;
-  background: var(--surface); border: var(--rule-w) solid var(--rule); border-radius: var(--radius);
+.sq-prose .sc-carousel--js .sc-carousel-track { scrollbar-width: none; }
+.sc-carousel--js .sc-carousel-track::-webkit-scrollbar { display: none; }
+.sq-prose .sc-carousel-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the padding is the shadow's room: a scrolling row cuts whatever leaves it, and a drop-shadow's blur is a
+   standard deviation, so it reaches about three times its value */
+.sq-prose .sc-slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 16px 36px 60px; scroll-snap-align: start; }
+.sc-slide-link { display: block; aspect-ratio: var(--sc-ratio, 16 / 10); cursor: zoom-in; }
+.sq-prose .sc-slide-img {
+  display: block; width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 8px;
+  filter: drop-shadow(0 14px 12px rgba(40, 30, 15, 0.22)) drop-shadow(0 2px 3px rgba(40, 30, 15, 0.18));
 }
-.sq-prose .sc-slide img { display: block; width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; }
-.sc-carousel-bar {
-  display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px;
-  font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+:root[data-theme="dark"] .sq-prose .sc-slide-img,
+:root[data-theme="dark"] .sc-lightbox-img {
+  filter: drop-shadow(0 14px 13px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.32));
 }
-.sc-carousel-bar[hidden] { display: none; }
+/* a picture per theme, the way the cover has one */
+.sq-prose .sc-slide-img--light { display: none; }
+:root:not([data-theme="dark"]) .sq-prose .sc-slide--themed .sc-slide-img { display: none; }
+:root:not([data-theme="dark"]) .sq-prose .sc-slide--themed .sc-slide-img--light { display: block; }
 .sc-carousel-btn {
-  width: 30px; height: 30px; padding: 0; font: inherit; line-height: 1; cursor: pointer;
-  color: var(--ink-2); background: transparent; border: var(--rule-w) solid var(--rule); border-radius: 50%;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  width: 34px; height: 34px; padding: 0; font: 400 14px/1 var(--font-mono); cursor: pointer;
+  color: var(--ink-2); background: var(--paper); border: var(--rule-w) solid var(--rule); border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
+.sc-carousel-btn[hidden] { display: none; }
 .sc-carousel-btn:hover:not(:disabled), .sc-carousel-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
-.sc-carousel-btn:disabled { opacity: 0.35; cursor: default; }
+.sc-carousel-btn:disabled { opacity: 0; pointer-events: none; }
+/* beside the picture, level with its middle (the slide's padding is deeper below than above) */
+.sc-carousel-stage > .sc-carousel-btn { position: absolute; top: calc(50% - 22px); transform: translateY(-50%); z-index: 1; }
+.sc-carousel-btn--prev { left: -2px; }
+.sc-carousel-btn--next { right: -2px; }
+.sq-prose .sc-carousel-cap {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: -26px 0 0; padding: 0 36px;
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--ink-3);
+}
+.sc-carousel-count { flex: none; font-variant-numeric: tabular-nums; }
+.sc-carousel-count[hidden] { display: none; }
+/* the larger view: the picture alone over the dimmed page */
+.sc-lightbox {
+  width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; overflow: hidden;
+}
+.sc-lightbox[open] { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; justify-items: center; }
+.sc-lightbox::backdrop { background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(3px); }
+.sc-lightbox-img {
+  grid-column: 2; max-width: 100%; max-height: calc(100vh - 96px); width: auto; height: auto; border-radius: 10px;
+  filter: drop-shadow(0 18px 20px rgba(40, 30, 15, 0.3)) drop-shadow(0 3px 5px rgba(40, 30, 15, 0.2));
+}
+.sc-lightbox-prev { grid-column: 1; grid-row: 1; }
+.sc-lightbox-next { grid-column: 3; grid-row: 1; }
+.sc-lightbox-close {
+  position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; padding: 0; cursor: pointer;
+  font: 400 22px/1 var(--font-sans, sans-serif); color: var(--ink-2); background: var(--paper);
+  border: var(--rule-w) solid var(--rule); border-radius: 50%;
+}
+.sc-lightbox-close:hover, .sc-lightbox-close:focus-visible { color: var(--accent); border-color: var(--accent); }
+.sc-lightbox-count { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .sq-prose .sc-slide { padding: 10px 18px 36px; }
+  .sq-prose .sc-slide-img { filter: drop-shadow(0 8px 6px rgba(40, 30, 15, 0.22)) drop-shadow(0 1px 2px rgba(40, 30, 15, 0.18)); }
+  :root[data-theme="dark"] .sq-prose .sc-slide-img { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.32)); }
+  .sq-prose .sc-carousel-cap { padding: 0 18px; margin-top: -14px; }
+  .sc-carousel-btn--prev { left: -8px; }
+  .sc-carousel-btn--next { right: -8px; }
+  .sc-lightbox[open] { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+}
 @media (prefers-reduced-motion: reduce) { .sq-prose .sc-carousel-track { scroll-behavior: auto; } }
+/* one word of a post's title in the page's colour (front matter `title_accent`) */
+.sq-article-title .sc-title-accent { color: var(--accent); }
 
 
 @media (max-width: 900px) {

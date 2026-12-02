@@ -1,4 +1,4 @@
-"""The `carousel` and `slide` shortcodes: the HTML they draw, the Markdown copy, and the builds they refuse.
+"""The `carousel` and `slide` shortcodes and `title_accent`: the HTML they draw, the Markdown copy, the builds refused.
 
     .venv/bin/python -m pytest -q tests/test_site_carousel.py
 
@@ -18,15 +18,16 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 POST = """---
-title: "A row of pictures"
+title: "A row OR two of pictures"
+title_accent: "OR"
 date: 2026-01-01
 description: "A made-up post that holds one row of pictures."
 ---
 
 Before the row.
 
-{{< carousel label="Two pictures" >}}
-{{< slide src="one.png" alt="The first picture" caption="The first, with a `code` word." >}}
+{{< carousel label="Two pictures" caption="Both, with a `code` word." >}}
+{{< slide src="one.png" light="two.png" alt="The first picture" >}}
 {{< slide src="two.png" alt="The second picture" >}}
 {{< /carousel >}}
 
@@ -69,22 +70,31 @@ def built(tmp_path_factory) -> Path:
     return tmp / "out" / "posts" / "row-of-pictures"
 
 
-def test_row_holds_each_slide_with_its_alt_and_caption(built):
+def test_row_holds_each_slide_with_its_alt_under_one_caption(built):
     html = (built / "index.html").read_text()
-    assert html.count('class="sc-carousel"') == 1
+    assert html.count('<figure class="sc-carousel"') == 1
     assert 'aria-label="Two pictures"' in html
-    assert html.count('<li class="sc-slide">') == 2
+    assert len(re.findall(r'<li class="sc-slide[ "]', html)) == 2
     assert 'alt="The first picture"' in html and 'alt="The second picture"' in html
-    assert "<figcaption>The first, with a <code>code</code> word.</figcaption>" in html
-    assert html.count("<figcaption>") == 1
+    assert '<span class="sc-carousel-text">Both, with a <code>code</code> word.</span>' in html
+    assert html.count("<figcaption") == 1
     assert "1 / 2" in html
+    assert html.count('class="sc-carousel-btn sc-carousel-btn--') == 2
+
+
+def test_slide_with_a_light_picture_holds_both(built):
+    html = (built / "index.html").read_text()
+    themed = re.findall(r'<li class="sc-slide sc-slide--themed">(.*?)</li>', html, re.S)
+    assert len(themed) == 1
+    assert themed[0].count("<img ") == 2 and 'class="sc-slide-img sc-slide-img--light"' in themed[0]
+    assert re.search(r'data-light="/sidechain/posts/row-of-pictures/[^"]+\.webp"', themed[0])
 
 
 def test_pictures_are_scaled_down_never_up(built):
     html = (built / "index.html").read_text()
-    sizes = re.findall(r'<img src="[^"]+\.webp" width="(\d+)" height="(\d+)"', html)
+    sizes = re.findall(r'<img class="sc-slide-img" src="[^"]+\.webp" width="(\d+)" height="(\d+)"', html)
     assert sizes == [("1600", "1000"), ("400", "300")]
-    for src in re.findall(r'<img src="/sidechain/posts/row-of-pictures/([^"]+)"', html):
+    for src in re.findall(r'src="/sidechain/posts/row-of-pictures/([^"]+)"', html):
         assert (built / src).exists(), src
 
 
@@ -100,7 +110,7 @@ def test_markdown_copy_lists_the_pictures(built):
     base = "https://saberh.com/sidechain/posts/row-of-pictures/"
     assert f"![The first picture]({base}one.png)" in text
     assert f"![The second picture]({base}two.png)" in text
-    assert "The first, with a `code` word." in text
+    assert text.count("Both, with a `code` word.") == 1
 
 
 @pytest.mark.parametrize("bad, said", [
@@ -114,3 +124,10 @@ def test_build_refuses_a_slide_without_alt_or_file(tmp_path, bad, said):
     run = _build(_site(tmp_path, post), tmp_path / "out")
     assert run.returncode != 0
     assert said in run.stderr + run.stdout
+
+
+def test_title_accent_wraps_one_word_of_the_heading_only(built):
+    html = (built / "index.html").read_text()
+    assert '<h1 class="sq-article-title">A row <span class="sc-title-accent">OR</span> two of pictures</h1>' in html
+    assert html.count("sc-title-accent") == 1
+    assert re.search(r"<title>[^<]*A row OR two of pictures[^<]*</title>", html)

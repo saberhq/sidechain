@@ -1,6 +1,7 @@
 {{- /* The `slide` shortcode: one picture of a `carousel`.
-       slide src="landing.png" alt="what the picture shows" caption="one line under it"
-       `src` is a file beside the post's index.md; `alt` is required; `caption` is optional. */ -}}
+       slide src="landing.png" light="landing-light.png" alt="what the picture shows"
+       `src` and `light` are files beside the post's index.md; `alt` is required; `light` is the picture for the
+       light theme, optional. */ -}}
 {{- $src := .Get "src" -}}
 {{- $res := .Page.Resources.GetMatch $src -}}
 {{- if not $res }}{{ errorf "slide shortcode: %q not found beside %s" $src .Page.File.Path }}{{ end -}}
@@ -8,7 +9,13 @@
 {{- if not $alt }}{{ errorf "slide shortcode: %q has no alt text in %s" $src .Page.File.Path }}{{ end -}}
 {{- $show := $res.Fit "1600x1600 webp q85" -}}
 {{- $full := $res.Fit "2880x2880 webp q90" -}}
-<li class="sc-slide"><figure>
-<a href="{{ $full.RelPermalink }}" target="_blank" rel="noopener" title="Open the picture at full size"><img src="{{ $show.RelPermalink }}" width="{{ $show.Width }}" height="{{ $show.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>
-{{- with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
-</figure></li>
+{{- $lshow := false }}{{ $lfull := false -}}
+{{- with .Get "light" -}}
+  {{- $lres := $.Page.Resources.GetMatch . -}}
+  {{- if not $lres }}{{ errorf "slide shortcode: %q not found beside %s" . $.Page.File.Path }}{{ end -}}
+  {{- $lshow = $lres.Fit "1600x1600 webp q85" }}{{ $lfull = $lres.Fit "2880x2880 webp q90" -}}
+{{- end -}}
+<li class="sc-slide{{ if $lshow }} sc-slide--themed{{ end }}"><a class="sc-slide-link" href="{{ $full.RelPermalink }}"{{ with $lfull }} data-light="{{ .RelPermalink }}"{{ end }} title="Show the picture larger">
+<img class="sc-slide-img" src="{{ $show.RelPermalink }}" width="{{ $show.Width }}" height="{{ $show.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+{{- with $lshow }}<img class="sc-slide-img sc-slide-img--light" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">{{ end }}
+</a></li>
