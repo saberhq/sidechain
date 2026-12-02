@@ -18,8 +18,8 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 POST = """---
-title: "A row OR two of pictures"
-title_accent: "OR"
+title: "A row OR two of pictures!?"
+title_accent: ["OR", "!?"]
 date: 2026-01-01
 description: "A made-up post that holds one row of pictures."
 ---
@@ -126,8 +126,9 @@ def test_build_refuses_a_slide_without_alt_or_file(tmp_path, bad, said):
     assert said in run.stderr + run.stdout
 
 
-def test_title_accent_wraps_one_word_of_the_heading_only(built):
+def test_title_accent_wraps_each_named_part_of_the_heading_only(built):
     html = (built / "index.html").read_text()
-    assert '<h1 class="sq-article-title">A row <span class="sc-title-accent">OR</span> two of pictures</h1>' in html
-    assert html.count("sc-title-accent") == 1
-    assert re.search(r"<title>[^<]*A row OR two of pictures[^<]*</title>", html)
+    acc = '<span class="sc-title-accent">%s</span>'
+    assert f'<h1 class="sq-article-title">A row {acc % "OR"} two of pictures{acc % "!?"}</h1>' in html
+    assert html.count("sc-title-accent") == 2
+    assert re.search(r"<title>[^<]*A row OR two of pictures!\?[^<]*</title>", html)

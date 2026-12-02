@@ -93,8 +93,8 @@ file's history). A ```mermaid fence renders as a diagram, and `{{</* corpus */>}
 corpus-coverage figure. `{{</* carousel label="…" caption="…" */>}}`, closed, with one
 `{{</* slide src="shot.png" light="shot-light.png" alt="…" */>}}` per picture between, draws a row of the bundle's pictures
 with one in view at a time, under one caption (`alt` is required; `light` is the light theme's picture, optional; a
-click shows a picture larger over the page). `title_accent: "OR"` in a post's front matter draws that word of its
-title in the page's colour, in a serif italic. Any page with `rail: true` in its front matter gets a card in the landing page's rail
+click shows a picture larger over the page). `title_accent: "OR"` in a post's front matter (or a list,
+`["OR", "!?"]`) draws those parts of its title in the page's colour, in a serif italic. Any page with `rail: true` in its front matter gets a card in the landing page's rail
 (`layouts/_partials/page-card.html`: its `date`, `description`, and optionally `card_title`, `badge` and `cta`); a
 `pinned: true` item heads the list.
 

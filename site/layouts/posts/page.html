@@ -1,10 +1,27 @@
 {{ define "main" }}
 <article class="sq-article">
   <div class="sq-article-wrap">
-    {{- /* `title_accent`: one word of the title drawn in the page's colour. */ -}}
-    {{- $head := partial "saberhq/post-head.html" . -}}
+    {{- /* `title_accent`: a word of the title, or a list of them, set apart in the page's colour. */ -}}
+    {{- $head := string (partial "saberhq/post-head.html" .) -}}
     {{- with .Params.title_accent -}}
-      {{- $head = replaceRE (printf `(<h1 class="sq-article-title">.*?)\b(%s)\b` (. | htmlEscape)) `$1<span class="sc-title-accent">$2</span>` $head 1 -}}
+      {{- $open := `<h1 class="sq-article-title">` -}}
+      {{- $parts := split $head $open -}}
+      {{- if eq (len $parts) 2 -}}
+        {{- $tail := split (index $parts 1) "</h1>" -}}
+        {{- $h := index $tail 0 -}}
+        {{- $accents := . -}}
+        {{- if not (reflect.IsSlice .) }}{{ $accents = slice . }}{{ end -}}
+        {{- range $accents -}}
+          {{- $a := . | htmlEscape -}}
+          {{- $span := printf `<span class="sc-title-accent">%s</span>` $a -}}
+          {{- if findRE `^\w+$` $a -}}
+            {{- $h = replaceRE (printf `\b%s\b` $a) $span $h 1 -}}
+          {{- else -}}
+            {{- $h = replace $h $a $span 1 -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $head = printf "%s%s%s</h1>%s" (index $parts 0) $open $h (delimit (after 1 $tail) "</h1>") -}}
+      {{- end -}}
     {{- end }}
     {{ $head | safeHTML }}
     {{ partial "saberhq/post-contents.html" . }}
