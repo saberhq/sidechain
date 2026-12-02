@@ -9,6 +9,11 @@
   mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', fontFamily: 'Geist, sans-serif' });
 </script>
 {{- end }}
+{{- /* The carousel's arrows and counter, only on pages that use the shortcode. */ -}}
+{{- if .Store.Get "hasCarousel" }}
+{{- $js := resources.Get "carousel.js" | resources.Minify | resources.Fingerprint "sha384" }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end }}
 {{- /* GoatCounter — pageviews, reported to saberhq.goatcounter.com. One property covers both
        saberh.com and saberh.com/sidechain (same origin under GitHub Pages), so this site's
        traffic reads as /sidechain/* paths there. Cookieless, so no consent banner is owed.

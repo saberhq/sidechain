@@ -90,7 +90,9 @@ Front matter: `title`, `date`, `description` (the card text and the search snipp
 `image` (with `image_alt`, and `image_light`, `image_light_alt`, `caption_light` for a light-theme photo), `caption`,
 `links`, and `lastmod` (set it when a published post is edited; the post then prints "updated <date>" linked to the
 file's history). A ```mermaid fence renders as a diagram, and `{{</* corpus */>}}` drops in the
-corpus-coverage figure. Any page with `rail: true` in its front matter gets a card in the landing page's rail
+corpus-coverage figure. `{{</* carousel label="…" */>}}`, closed, with one
+`{{</* slide src="shot.png" alt="…" caption="…" */>}}` per picture between, draws a row of the bundle's pictures with
+one in view at a time (`alt` is required; a picture links to its full size). Any page with `rail: true` in its front matter gets a card in the landing page's rail
 (`layouts/_partials/page-card.html`: its `date`, `description`, and optionally `card_title`, `badge` and `cta`); a
 `pinned: true` item heads the list.
 

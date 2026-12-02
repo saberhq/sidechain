@@ -1,0 +1,17 @@
+{{- /* The `carousel` shortcode: a row of pictures, one in view at a time.
+       carousel label="The landing page" ratio="16 / 10", closed, with one `slide` per picture between
+       (placed with the shortcode delimiters, as the svg figure is).
+       Notes: private/code-notes/site/layouts/shortcodes/carousel.html.md */ -}}
+{{- .Page.Store.Set "hasCarousel" true -}}
+{{- $n := len (findRE `<li class="sc-slide"` .Inner) -}}
+{{- if lt $n 1 }}{{ errorf "carousel shortcode: no slide in %s" .Page.File.Path }}{{ end -}}
+<div class="sc-carousel" role="group" aria-roledescription="carousel" aria-label="{{ .Get "label" | default "Pictures" }}"{{ with .Get "ratio" }} style="--sc-ratio: {{ . | safeCSS }}"{{ end }}>
+<ul class="sc-carousel-track" tabindex="0">
+{{ .Inner | safeHTML }}
+</ul>
+<div class="sc-carousel-bar" hidden>
+<button type="button" class="sc-carousel-btn" data-dir="-1" aria-label="Previous picture">&larr;</button>
+<span class="sc-carousel-count" aria-live="polite">1 / {{ $n }}</span>
+<button type="button" class="sc-carousel-btn" data-dir="1" aria-label="Next picture">&rarr;</button>
+</div>
+</div>

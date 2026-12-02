@@ -1,0 +1,14 @@
+{{- /* The `slide` shortcode: one picture of a `carousel`.
+       slide src="landing.png" alt="what the picture shows" caption="one line under it"
+       `src` is a file beside the post's index.md; `alt` is required; `caption` is optional. */ -}}
+{{- $src := .Get "src" -}}
+{{- $res := .Page.Resources.GetMatch $src -}}
+{{- if not $res }}{{ errorf "slide shortcode: %q not found beside %s" $src .Page.File.Path }}{{ end -}}
+{{- $alt := .Get "alt" -}}
+{{- if not $alt }}{{ errorf "slide shortcode: %q has no alt text in %s" $src .Page.File.Path }}{{ end -}}
+{{- $show := $res.Fit "1600x1600 webp q85" -}}
+{{- $full := $res.Fit "2880x2880 webp q90" -}}
+<li class="sc-slide"><figure>
+<a href="{{ $full.RelPermalink }}" target="_blank" rel="noopener" title="Open the picture at full size"><img src="{{ $show.RelPermalink }}" width="{{ $show.Width }}" height="{{ $show.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>
+{{- with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+</figure></li>
