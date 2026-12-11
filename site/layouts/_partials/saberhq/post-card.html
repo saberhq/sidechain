@@ -1,8 +1,36 @@
-{{/* Blog post card. Context: a page; `area:` (or the site's params.area) is a key of data/areas.yaml; `external:` links off-site. */}}
+{{/* Blog post card. Context: a page; `area:` (or the site's params.area) is a key of data/areas.yaml; `external:` links off-site; `image`/`image_light` is the post's cover. */}}
 {{ $ext := .Params.external }}
 {{ $off := and $ext (partial "saberhq/new-tab" $ext) }}
 {{ $area := index site.Data.areas (.Params.area | default site.Params.area | default "") }}
-<a class="sq-card" href="{{ $ext | default .RelPermalink }}"{{ if $off }} target="_blank" rel="noopener"{{ end }}>
+{{ $banners := slice }}
+{{ range slice "image" "image_light" }}
+  {{ $key := . }}
+  {{ with index $.Params $key }}
+    {{ $path := . }}
+    {{ $res := "" }}
+    {{ if hasPrefix $path "http" }}
+      {{ with try (resources.GetRemote $path) }}{{ with .Value }}{{ $res = . }}{{ end }}{{ end }}
+    {{ else }}
+      {{ with $.Resources.Get $path }}{{ $res = . }}{{ else }}{{ with resources.Get (strings.TrimPrefix "/" $path) }}{{ $res = . }}{{ end }}{{ end }}
+    {{ end }}
+    {{ $src := $path }}{{ $set := "" }}
+    {{ if and $res (in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") $res.MediaType.SubType) }}
+      {{ $small := $res.Fill "480x96 Center webp q80" }}{{ $large := $res.Fill "960x192 Center webp q80" }}
+      {{ $src = $large.RelPermalink }}{{ $set = printf "%s 480w, %s 960w" $small.RelPermalink $large.RelPermalink }}
+    {{ else if $res }}{{ $src = $res.RelPermalink }}
+    {{ else if hasPrefix $path "/" }}{{ $src = relURL (strings.TrimPrefix "/" $path) }}
+    {{ end }}
+    {{ $banners = $banners | append (dict "src" $src "srcset" $set "light" (eq $key "image_light")) }}
+  {{ end }}
+{{ end }}
+<a class="sq-card{{ with $banners }} sq-card--banner{{ end }}" href="{{ $ext | default .RelPermalink }}"{{ if $off }} target="_blank" rel="noopener"{{ end }}>
+  {{- with $banners }}
+  <div class="sq-card-banner{{ if gt (len .) 1 }} sq-card-banner--themed{{ end }}">
+    {{- range . }}
+    <img class="sq-card-banner-img{{ if .light }} sq-card-banner-img--light{{ end }}" src="{{ .src }}"{{ with .srcset }} srcset="{{ . }}" sizes="(max-width: 600px) 100vw, 400px"{{ end }} width="960" height="192" alt="" loading="lazy" decoding="async">
+    {{- end }}
+  </div>
+  {{- end }}
   <div class="sq-card-meta sq-card-top"><span>{{ .Date.Format "2006-01-02" }}</span>{{ with $area }}<span class="sq-tag sq-area{{ with .accent }} sq-area--{{ . }}{{ end }}">{{ upper .label }}</span>{{ end }}</div>
   <div class="sq-card-title">{{ .Title }}</div>
   <p class="sq-card-desc">{{ .Params.description | default (.Summary | plainify | truncate 150) }}</p>

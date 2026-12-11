@@ -20,6 +20,7 @@ tabs:
 # fold: tabs listed first inside Elsewhere on the side that doesn't show them.
 fold:
   - about
+  - blog
 
 # Elsewhere: Saber on other sites.
 elsewhere:

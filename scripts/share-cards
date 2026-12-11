@@ -102,7 +102,9 @@ def page(card: dict, base: str) -> str:
     sheets = [f"assets/tokens/{t}.css" for t in TOKENS] + [STYLE]
     links = "".join(f'<link rel="stylesheet" href="{base}/{s}">' for s in sheets)
     lines = [e(line) for line in card["title"]]
-    if lines[-1].endswith("."):
+    if lines[-1].endswith(":)"):
+        lines[-1] = lines[-1][:-2] + '<span class="sh-smile">:)</span>'
+    elif lines[-1].endswith("."):
         lines[-1] = lines[-1][:-1] + '<span class="sh-dot">.</span>'
     words = f'<div class="sh-title" style="font-size:{card["size"]}px">{"<br>".join(lines)}</div>'
     if card.get("tag"):

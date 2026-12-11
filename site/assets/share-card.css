@@ -25,6 +25,7 @@ html, body { margin: 0; background: transparent; }
 /* The title: its size is set per card, from Geist Pixel's whole-pixel sizes */
 .sh-title { font: 400 131.5px/1.04 var(--font-pixel); letter-spacing: 0; white-space: nowrap; margin-left: -0.06em; }
 .sh-dot { color: var(--sh-accent); }
+.sh-smile { color: var(--accent); }
 
 /* Companions under the title */
 .sh-tag { margin: 22px 0 0 -0.06em; font: 400 78.9px/1 var(--font-pixel); color: var(--ink-3); white-space: nowrap; }

@@ -85,6 +85,7 @@ a.sq-tab--vibes[aria-current] { color: var(--accent-3); }
 .sq-menu-more-links a:hover { color: var(--link); background: var(--surface-sunken); text-decoration: none; }
 .sq-menu-more-out { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); }
 .sq-menu-more-links a.sq-menu-more-page { margin-bottom: var(--space-1); padding-bottom: 10px; border-bottom: var(--rule-w) solid var(--rule); }
+.sq-menu-more-links a.sq-menu-more-page:has(+ a.sq-menu-more-page) { margin-bottom: 0; padding-bottom: 6px; border-bottom: 0; }
 
 /* The theme switch */
 .sq-switch {
@@ -94,7 +95,7 @@ a.sq-tab--vibes[aria-current] { color: var(--accent-3); }
 .sq-switch:focus-visible { outline: none; }
 .sq-switch:focus-visible .sq-switch-track { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .sq-switch-track {
-  position: relative; display: block; width: 48px; height: 14px; border-radius: 7px;
+  position: relative; display: block; width: 38px; height: 14px; border-radius: 7px;
   border: var(--rule-w) solid color-mix(in srgb, var(--ink-4) 55%, transparent);
   background: var(--surface-sunken);
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);

@@ -9,6 +9,16 @@
   transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 a.sq-card, a.sq-card:visited { color: inherit; }
+/* The middle half of the post's 5:2 cover (a 5:1 strip), edge to edge at the card's top */
+.sq-card-banner {
+  margin: -14px -16px 12px; overflow: hidden;
+  border-radius: calc(var(--radius) - var(--rule-w)) calc(var(--radius) - var(--rule-w)) 0 0;
+  border-bottom: var(--rule-w) solid var(--rule); background: var(--rule);
+}
+.sq-card-banner img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 1; object-fit: cover; }
+.sq-card-banner .sq-card-banner-img--light { display: none; }
+:root:not([data-theme="dark"]) .sq-card-banner--themed .sq-card-banner-img { display: none; }
+:root:not([data-theme="dark"]) .sq-card-banner--themed .sq-card-banner-img--light { display: block; }
 a.sq-card:hover {
   color: inherit; text-decoration: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
