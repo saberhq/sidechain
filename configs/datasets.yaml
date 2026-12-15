@@ -351,7 +351,7 @@ datasets:
       2026-09-21). It is the publisher's own page for exactly this bucket. The
       S3 listing itself can state no terms.
     route: stream
-    budget_gb: 1.5
+    budget_gb: 12.0
     allow_missing_checksum: true   # the DE file's ETag is multipart, not a digest
     dest: external/s3-genome-scale-tcell-perturb-seq-marson2025_data   # PROVENANCE.json only
     derived: derived/gwcd4i                                            # aggregates + .lineage.json
