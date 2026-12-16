@@ -29,7 +29,7 @@ How it works: {{ replace .lede "](/" (printf "](%s" site.BaseURL) }}
 ## Code
 - [{{ strings.TrimPrefix "https://" site.Params.repo }}]({{ site.Params.repo }}): the pipeline, its configs and tests, and this site's source; MIT licence.
 {{- with site.Params.kit }}
-- [{{ strings.TrimPrefix "https://" . }}]({{ . }}): the working kit, the multi-agent workflow behind the project, packaged for an agent to set up in another project.
+- [{{ strings.TrimPrefix "https://" . }}]({{ . }}): the working kit, an open-source kit that sets up any project for one person directing many Claude Code sessions.
 {{- end }}
 
 ## Optional

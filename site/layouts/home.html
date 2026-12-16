@@ -10,14 +10,16 @@
       {{ with .Site.Params.author }}
       <p class="sc-signoff"><span aria-hidden="true">— </span><a href="{{ strings.TrimSuffix "/" $.Site.Params.parent }}{{ (index $.Site.Data.header.tabs "about").url }}" rel="author">{{ . }}</a></p>
       {{ end }}
-      <div class="sc-chips">
-        {{ partial "result-chip.html" (dict "href" "#standings") }}
-        {{ partial "kit-chip.html" . }}
-      </div>
+      {{ partial "result-chip.html" (dict "href" "#standings") }}
       <div class="sq-hero-actions">
         <a class="sq-btn" href="{{ .Site.Params.repo }}" target="_blank" rel="noopener">Code on GitHub <span class="sq-glyph">↗</span></a>
         <a class="sq-btn sq-btn--secondary" href="{{ (.Site.GetPage "/models").RelPermalink }}">The models <span class="sq-glyph">→</span></a>
         <a class="sq-btn sq-btn--secondary" href="{{ .Site.Params.leaderboard }}" target="_blank" rel="noopener">Official leaderboard <span class="sq-glyph">↗</span><span class="sq-sr-only"> (opens in a new tab)</span></a>
+      </div>
+      {{- /* The working kit: `kit_lede` in content/_index.md over its chip. */}}
+      <div class="sc-kit-block">
+        {{ with .Params.kit_lede }}<p class="sc-kit-lede">{{ $.RenderString . }}</p>{{ end }}
+        {{ partial "kit-chip.html" . }}
       </div>
     </section>
 
