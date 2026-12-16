@@ -146,6 +146,10 @@ a.sq-section-aside, a.sq-section-aside:visited { font-size: 10px; font-weight: 4
 .sc-result a:hover { background: var(--accent-wash); }
 .sc-result-k { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .sc-result b { font-weight: 600; color: var(--ink); }
+/* The home page's chips: the final rank, then the working kit, side by side and wrapping. */
+.sc-chips { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 20px; }
+.sc-chips .sc-result { margin: 0; }
+.sc-kit .sq-glyph { color: var(--accent); }
 /* Arrow glyphs are missing from Geist Mono; render them in the sans stack at label size */
 .sq-glyph { font-family: var(--font-sans), system-ui, sans-serif; font-size: 1.3em; line-height: 1; vertical-align: -0.08em; }
 .sq-btn .sq-glyph { font-size: 1.1em; vertical-align: -0.02em; }

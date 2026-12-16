@@ -1,0 +1,4 @@
+{{- /* The working kit as one chip beside the result chip: "Working kit · human-in-the-way on GitHub", leading to site.Params.kit. */ -}}
+{{ with site.Params.kit }}
+<p class="sc-result sc-kit"><a href="{{ . }}" target="_blank" rel="noopener"><span class="sc-result-k">Working kit</span><span><b>{{ path.Base . }}</b> on GitHub <span class="sq-glyph">↗</span><span class="sq-sr-only"> (opens in a new tab)</span></span></a></p>
+{{ end }}

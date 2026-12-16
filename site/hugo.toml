@@ -25,6 +25,7 @@ disableKinds = ["taxonomy", "term"]
   linkedin = "https://www.linkedin.com/in/saberhq"
   challenge = "https://virtualcellchallenge.org/"
   leaderboard = "https://virtualcellchallenge.org/leaderboard"
+  kit = "https://github.com/saberhq/human-in-the-way"  # the working kit: the project's multi-agent workflow
   area = "sidechain"               # the kit's kicker word and card chip (data/areas.yaml)
   newTab = ["/resume/"]            # saberh.com pages that open in a new tab (the kit's new-tab)
   contentHistory = "https://github.com/saberhq/sidechain/commits/main/site/content/"  # a post's "updated" link

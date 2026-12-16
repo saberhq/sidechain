@@ -10,7 +10,10 @@
       {{ with .Site.Params.author }}
       <p class="sc-signoff"><span aria-hidden="true">— </span><a href="{{ strings.TrimSuffix "/" $.Site.Params.parent }}{{ (index $.Site.Data.header.tabs "about").url }}" rel="author">{{ . }}</a></p>
       {{ end }}
-      {{ partial "result-chip.html" (dict "href" "#standings") }}
+      <div class="sc-chips">
+        {{ partial "result-chip.html" (dict "href" "#standings") }}
+        {{ partial "kit-chip.html" . }}
+      </div>
       <div class="sq-hero-actions">
         <a class="sq-btn" href="{{ .Site.Params.repo }}" target="_blank" rel="noopener">Code on GitHub <span class="sq-glyph">↗</span></a>
         <a class="sq-btn sq-btn--secondary" href="{{ (.Site.GetPage "/models").RelPermalink }}">The models <span class="sq-glyph">→</span></a>
