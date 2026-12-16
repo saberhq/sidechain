@@ -27,6 +27,9 @@
    8.45:1 on the dark paper. */
 :root { --accent: var(--accent-2); --accent-wash: var(--accent-2-wash); --up: #00734F; }
 [data-theme="dark"] { --up: #5DC290; }
+/* --ochre marks the working kit and nothing else: its chip and its link in the opening paragraph. */
+:root { --ochre: #8C5E00; --ochre-wash: #F5ECD8; --ochre-wash-2: #F1E5CB; }
+[data-theme="dark"] { --ochre: #E0AC4A; --ochre-wash: #2A2112; --ochre-wash-2: #362A14; }
 /* --mark is carmine as a fill: the best bar and the plot's latest point. It is the light value in both themes, as the
    tokens' --viz-1 is for vermillion -- the lifted dark carmine is tuned for small text, and as
    a broad fill it reads pink (Saber, 2026-10-05). --bar-rest is the grey of every other bar.
@@ -149,7 +152,11 @@ a.sq-section-aside, a.sq-section-aside:visited { font-size: 10px; font-weight: 4
 /* The home page's chips: the final rank, then the working kit, side by side and wrapping. */
 .sc-chips { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 20px; }
 .sc-chips .sc-result { margin: 0; }
-.sc-kit .sq-glyph { color: var(--accent); }
+/* The kit's chip: an ochre wash in place of the border. */
+.sc-kit a, .sc-kit a:visited { border-color: transparent; background: var(--ochre-wash); }
+.sc-kit a:hover { background: var(--ochre-wash-2); }
+.sc-kit .sc-result-k, .sc-kit .sq-glyph { color: var(--ochre); }
+.sq-tagline a[href^="https://github.com/saberhq/human-in-the-way"] { --link: var(--ochre); }
 /* Arrow glyphs are missing from Geist Mono; render them in the sans stack at label size */
 .sq-glyph { font-family: var(--font-sans), system-ui, sans-serif; font-size: 1.3em; line-height: 1; vertical-align: -0.08em; }
 .sq-btn .sq-glyph { font-size: 1.1em; vertical-align: -0.02em; }
