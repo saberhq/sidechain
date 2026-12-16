@@ -149,7 +149,7 @@ a.sq-section-aside, a.sq-section-aside:visited { font-size: 10px; font-weight: 4
 .sc-result a:hover { background: var(--accent-wash); }
 .sc-result-k { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .sc-result b { font-weight: 600; color: var(--ink); }
-/* The working kit under the final rank, set apart as its own block: a line, then its chip. */
+/* The working kit as its own block at the foot of the hero: a line, then its chip. */
 .sc-kit-block { margin-top: var(--space-6); }
 .sq-hero.sc-hero { padding-bottom: var(--space-6); }
 .sc-kit-lede { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); max-width: 52ch; text-wrap: pretty; }
