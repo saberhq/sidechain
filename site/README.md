@@ -47,6 +47,7 @@ uv run python scripts/banner.py photo.jpg --slug my-post   # post banner from a 
 uv run python scripts/banner.py photo.jpg --social site/content/photo.jpg   # a page's link-preview picture from a photo
 scripts/share-cards --root site              # draw the share cards in data/share.json that are missing or stale
 scripts/kit-pull --check                     # is the kit still saberh.com's? (without --check: copy it in)
+scripts/site-build --out DIR/sidechain       # the build saberh.com's deploy runs to serve these pages
 uv run python scripts/chroma_css.py          # code-block styles, after a Hugo upgrade
 ```
 

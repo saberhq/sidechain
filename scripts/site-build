@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Build site/ into a folder that saberh.com's deploy serves as /sidechain/.
+
+    scripts/site-build --out build/sidechain      # from this repo's root, or any folder with --repo
+    scripts/site-build --out DIR --repo PATH      # PATH: a checkout of this repo
+
+Reads site/ and site/kit.lock.json; needs hugo on PATH. Empties DIR, writes the built site into it, and exits 1 when
+a file every build writes is missing from it.
+Notes: private/code-notes/scripts/site-build.md
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+EXPECTED = ["index.html", "404.html", "index.xml", "posts/index.xml", "sitemap.xml", "llms.txt", "models/index.html"]
+
+
+def build(repo: Path, out: Path) -> list[str]:
+    """Build repo/site into out; return the expected files that are missing."""
+    env = dict(os.environ, HUGO_PARAMS_VERSION=json.loads((repo / "site" / "kit.lock.json").read_text())["ref"])
+    out.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["hugo", "--source", str(repo / "site"), "--destination", str(out), "--minify",
+                    "--cleanDestinationDir", "--quiet"], check=True, env=env)
+    return [f for f in EXPECTED if not (out / f).is_file()]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", required=True, type=Path, help="the folder to build into, named sidechain (emptied first)")
+    ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1], help="a checkout of this repo")
+    a = ap.parse_args()
+    if a.out.resolve().name != "sidechain":
+        print("site-build: --out must be a folder named sidechain, the path the pages' addresses carry", file=sys.stderr)
+        return 1
+    if not shutil.which("hugo"):
+        print("site-build: hugo is not on PATH", file=sys.stderr)
+        return 1
+    missing = build(a.repo.resolve(), a.out.resolve())
+    if missing:
+        print("site-build: missing from the build: " + ", ".join(missing), file=sys.stderr)
+        return 1
+    print(f"site-build: built {a.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
