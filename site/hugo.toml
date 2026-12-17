@@ -2,7 +2,7 @@
 #
 # Themeless Hugo: every template is in layouts/, every visual value comes from the brand
 # tokens copied verbatim from saberhq.github.io (assets/tokens/, part of the kit that
-# scripts/kit-pull copies). Served by GitHub Pages under the user site's custom domain,
+# scripts/kit-pull copies). Published by saberh.com's deploy as its /sidechain/ folder,
 # which is why baseURL carries the /sidechain/ path.
 #
 #   hugo server --source site         # http://localhost:1313/sidechain/

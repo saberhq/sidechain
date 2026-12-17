@@ -1,8 +1,8 @@
 # site/ — saberh.com/sidechain
 
 Sidechain's public page: the scored submissions, what the project is, and the write-ups. A sibling of
-[saberh.com](https://saberh.com): the same type and colours, its own wordmark and layout, built and deployed from
-this repo. Notes: `private/code-notes/site/README.md.md`.
+[saberh.com](https://saberh.com): the same type and colours, its own wordmark and layout. Written and previewed in
+this repo, published by saberh.com's deploy (§ How it deploys). Notes: `private/code-notes/site/README.md.md`.
 
 ## How it is built
 
@@ -12,7 +12,7 @@ carried over, the `sc-` rules are Sidechain's additions. The accent is carmine, 
 `site.css` re-points `--accent` at; re-measure contrast before changing a colour (4.5:1 for text on its ground).
 
 **The kit.** The header, the footer, the post page, the post card and the share cards are saberh.com's, shared word
-for word with it: the tokens, `assets/header.css`, `assets/footer.css`, `assets/post.css`, `assets/post-card.css`,
+for word with it: the tokens, the fonts in `assets/fonts/` (served at `/sidechain/fonts/`), `assets/header.css`, `assets/footer.css`, `assets/post.css`, `assets/post-card.css`,
 `assets/share-card.css`, `data/header.yaml`, `data/areas.yaml`, `layouts/_partials/saberhq/` and
 `../scripts/share-cards`. saberh.com holds the originals; these are copies, never edited here.
 `../scripts/kit-pull` copies them from saberh.com's latest release and records it in `kit.lock.json`; it refuses
@@ -29,7 +29,7 @@ site/
 ├── content/*.md           standalone pages: the models page, the control-cells page
 ├── data/                  submissions.json — generated, see below; header.yaml + areas.yaml — the kit; share.json — the share cards
 ├── layouts/               home, posts list, post, 404; partials (saberhq/ is the kit), render hooks, shortcodes
-├── assets/                tokens/ + header.css, post.css, post-card.css, share-card.css (the kit); site.css, standing.js, controls.js; data/field.json — generated; share/ — the drawn cards
+├── assets/                tokens/ + fonts/ + header.css, post.css, post-card.css, share-card.css (the kit); site.css, standing.js, controls.js; data/field.json — generated; share/ — the drawn cards
 └── static/                favicon (scripts/wordmark.py); data/controls/ — generated
 ```
 
@@ -58,8 +58,8 @@ The preview runs on port 1414 (also in `.claude/launch.json`) because saberh.com
 Every page carries one JSON-LD block (`layouts/_partials/jsonld.html`): the author, the site, the code, and the page as
 a `WebPage`, `CollectionPage`, `BlogPosting` or, on the control-cells page, a `Dataset`. The build also writes
 `llms.txt` (`layouts/home.llms.txt`) and an `index.md` beside each page's `index.html` (`layouts/page.markdown.md`; a
-shortcode used in a page needs a `*.markdown.md` twin). After each deploy, `../scripts/indexnow.py` sends the page list
-to the IndexNow search engines. `../tests/test_site_seo.py` checks the built pages.
+shortcode used in a page needs a `*.markdown.md` twin). saberh.com's deploy sends the pages it changed to the IndexNow
+search engines. `../tests/test_site_seo.py` checks the built pages and `../scripts/indexnow.py`'s key and payload.
 
 ## Link previews
 
@@ -135,13 +135,13 @@ plot's readout.
 
 ## How it deploys
 
-`.github/workflows/site.yml` builds `site/` on every push to `main` that touches it and publishes with GitHub Pages,
-which serves `saberhq/sidechain` at `saberh.com/sidechain` under the account's custom domain. The one-time
-prerequisite is Pages enabled on this repo with *GitHub Actions* as the source, a setting the workflow token cannot
-flip itself:
+saberh.com's deploy (`saberhq/saberhq.github.io`) publishes these pages at `saberh.com/sidechain/`, as part of its own
+site. It checks out this repo at the commit its `data/sidechain.yaml` names, runs `../scripts/site-build --out
+<its build>/sidechain` with Hugo 0.148.2 extended, and serves the result beside its own pages. A push here publishes
+nothing: a change goes live when saberh.com moves that pin (`scripts/sidechain pin` in its repo) and ships. A post can
+sit here with `draft: false` and stay off the live site until then.
 
-```bash
-gh api -X POST repos/saberhq/sidechain/pages -f build_type=workflow
-```
+`.github/workflows/site.yml` checks every push and pull request that touches `site/`: the same `site-build` and the
+site tests. A missing address under `/sidechain/` shows saberh.com's 404 page.
 
 Dark mode follows saberh.com's: the `saberhq-theme` key in `localStorage`, shared because the two share an origin.
