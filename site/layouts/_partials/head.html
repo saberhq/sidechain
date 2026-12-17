@@ -46,9 +46,8 @@
 })();
 </script>
 
-{{- /* Geist, Geist Mono and Geist Pixel load from Google Fonts via tokens/fonts.css */}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{{- /* The kit's fonts come from /sidechain/fonts/ via tokens/fonts.css; Geist's Latin file is fetched first */}}
+<link rel="preload" href="{{ "fonts/geist-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 
 {{- $css := slice
   (resources.Get "tokens/fonts.css")

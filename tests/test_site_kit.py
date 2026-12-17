@@ -66,7 +66,7 @@ def test_kit_matches_latest_release():
         pytest.skip(f"saberh.com unreachable: {e}")
     assert not src["new"], f"on saberh.com {src['name']} and in no list: {src['new']}"
     assert not src["gone"], f"kit files not on saberh.com {src['name']}: {src['gone']}"
-    changed = kit.drift(src["texts"])
+    changed = kit.drift(src["files"])
     assert not changed, f"differ from saberh.com {src['name']}: {', '.join(changed)}; run scripts/kit-pull"
 
 

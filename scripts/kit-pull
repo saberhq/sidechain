@@ -53,11 +53,19 @@ KIT = (
     "assets/share-card.css",
     PARTIALS + "share-card.html",
     "scripts/share-cards",
+    "assets/fonts/geist-latin.woff2",
+    "assets/fonts/geist-latin-ext.woff2",
+    "assets/fonts/geist-mono-latin.woff2",
+    "assets/fonts/geist-mono-latin-ext.woff2",
+    "assets/fonts/geist-pixel-latin.woff2",
+    "assets/fonts/geist-pixel-latin-ext.woff2",
+    "assets/fonts/OFL.txt",
+    "assets/fonts/OFL-GeistPixel.txt",
 )
 # Kit files copied to the repo root, not into site/; kept executable.
 SCRIPTS = "scripts/"
 # Every file directly in these folders on saberh.com is in KIT, THEIRS or HELD; anything else is reported as new.
-SHARED_DIRS = ("assets/", "assets/tokens/", "data/", PARTIALS)
+SHARED_DIRS = ("assets/", "assets/tokens/", "assets/fonts/", "data/", PARTIALS)
 # saberh.com's own files in those folders, never copied (glob patterns).
 THEIRS = (
     "assets/about.css",
@@ -71,6 +79,7 @@ THEIRS = (
     "data/papers.yaml",
     "data/person.yaml",
     "data/share.json",
+    "data/sidechain.yaml",
     "data/vibes*.json",
 )
 # Shared files not copied here yet; each moves to KIT or THEIRS.
@@ -113,17 +122,17 @@ def sort_shared(paths: set[str]) -> tuple[list[str], list[str], list[str]]:
     return new, gone, held
 
 
-def fetch(path: str, commit: str, timeout: float = 20) -> str:
-    """One kit file's text at commit."""
-    return _get(RAW + f"{commit}/{path}", timeout).decode("utf-8")
+def fetch(path: str, commit: str, timeout: float = 20) -> bytes:
+    """One kit file's bytes at commit."""
+    return _get(RAW + f"{commit}/{path}", timeout)
 
 
 def survey(ref: str | None = None, timeout: float = 20) -> dict:
-    """The source at ref: name, commit, new, gone, held, and each present kit file's text."""
+    """The source at ref: name, commit, new, gone, held, and each present kit file's bytes."""
     name, commit = resolve(ref, timeout)
     new, gone, held = sort_shared(listing(commit, timeout))
-    texts = {p: fetch(p, commit, timeout) for p in KIT if p not in gone}
-    return {"name": name, "commit": commit, "new": new, "gone": gone, "held": held, "texts": texts}
+    files = {p: fetch(p, commit, timeout) for p in KIT if p not in gone}
+    return {"name": name, "commit": commit, "new": new, "gone": gone, "held": held, "files": files}
 
 
 def dest(path: str) -> Path:
@@ -135,12 +144,12 @@ def shown(path: str) -> str:
     return str(dest(path).relative_to(ROOT))
 
 
-def drift(texts: dict[str, str]) -> dict[str, tuple[str, str]]:
-    """Each kit file whose copy differs from texts: path -> (copy, theirs)."""
+def drift(files: dict[str, bytes]) -> dict[str, tuple[bytes, bytes]]:
+    """Each kit file whose copy differs from files: path -> (copy, theirs)."""
     out = {}
-    for path, theirs in texts.items():
+    for path, theirs in files.items():
         dst = dest(path)
-        mine = dst.read_text() if dst.exists() else ""
+        mine = dst.read_bytes() if dst.exists() else b""
         if mine != theirs:
             out[path] = (mine, theirs)
     return out
@@ -153,8 +162,16 @@ def strays() -> list[str]:
     return sorted(str(f.relative_to(SITE)) for f in folder.glob("*") if str(f.relative_to(SITE)) not in kit)
 
 
-def digest(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def lines(data: bytes) -> list[str] | None:
+    """A file's lines for a diff, or None when it is not text."""
+    try:
+        return data.decode("utf-8").splitlines(True)
+    except UnicodeDecodeError:
+        return None
 
 
 def read_lock() -> dict | None:
@@ -170,7 +187,7 @@ def unlocked() -> list[str]:
     bad = sorted(set(files) ^ set(KIT))
     for path in KIT:
         dst = dest(path)
-        if path in files and (not dst.exists() or digest(dst.read_text()) != files[path]):
+        if path in files and (not dst.exists() or digest(dst.read_bytes()) != files[path]):
             bad.append(path)
     return bad
 
@@ -188,19 +205,19 @@ def main() -> int:
         return 2
     lock = read_lock() or {}
     print(f"saberh.com {src['name']} ({src['commit'][:7]}); the kit here is {lock.get('ref', 'unlocked')}")
-    changed = drift(src["texts"])
+    changed = drift(src["files"])
     for path in KIT:
         if path in src["gone"]:
             print(f"GONE     {path} is not on saberh.com at {src['name']}")
         elif path not in changed:
             print(f"same     {path}")
         elif args.check:
-            mine, theirs = changed[path]
-            print(f"DIFFERS  {path}")
-            sys.stdout.writelines(difflib.unified_diff(
-                mine.splitlines(True), theirs.splitlines(True),
-                fromfile=shown(path), tofile=f"saberhq.github.io@{src['name']}/{path}",
-            ))
+            mine, theirs = (lines(b) for b in changed[path])
+            print(f"DIFFERS  {path}" + ("" if mine is not None and theirs is not None else " (binary)"))
+            if mine is not None and theirs is not None:
+                sys.stdout.writelines(difflib.unified_diff(
+                    mine, theirs, fromfile=shown(path), tofile=f"saberhq.github.io@{src['name']}/{path}",
+                ))
     for path in src["new"]:
         print(f"NEW      {path} is on saberh.com and in no list: add it to KIT, THEIRS or HELD")
     for path in src["held"]:
@@ -220,11 +237,11 @@ def main() -> int:
     if src["new"] or src["gone"]:
         print("nothing copied: every shared file must be listed and every kit file present first", file=sys.stderr)
         return 1
-    for path, theirs in src["texts"].items():
+    for path, theirs in src["files"].items():
         dst = dest(path)
         if path in changed:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(theirs)
+            dst.write_bytes(theirs)
             print(f"updated  {path}")
         if path.startswith(SCRIPTS):
             dst.chmod(0o755)
@@ -234,7 +251,7 @@ def main() -> int:
             print(f"removed  {path}")
     LOCK.write_text(json.dumps({
         "source": REPO, "ref": src["name"], "commit": src["commit"],
-        "files": {p: digest(t) for p, t in sorted(src["texts"].items())},
+        "files": {p: digest(b) for p, b in sorted(src["files"].items())},
     }, indent=2) + "\n")
     print(f"wrote    site/kit.lock.json ({src['name']})")
     return 0

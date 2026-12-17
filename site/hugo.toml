@@ -76,6 +76,14 @@ disableKinds = ["taxonomy", "term"]
 [services.rss]
   limit = 20
 
+# The kit's fonts are served at /sidechain/fonts/, beside the stylesheet folder (tokens/fonts.css).
+[[module.mounts]]
+  source = "static"
+  target = "static"
+[[module.mounts]]
+  source = "assets/fonts"
+  target = "static/fonts"
+
 # The kit footer's Email link reads the first mailto: here.
 [[menus.after]]
   name = "Contact me"
