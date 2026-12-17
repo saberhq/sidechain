@@ -81,6 +81,16 @@
 .cc-plot--sq { height: 380px; }
 .cc-plot--bars { height: 240px; }
 .cc-plot--tall { height: 440px; }
+/* until the script draws the map, its section holds the drawn height, so the sections below it stay put */
+@media (scripting: enabled) {
+  #maps > .cc-body:has(> noscript:only-child) {
+    min-height: calc(clamp(300px, calc(100vh - 455px), 500px) + 208px);
+    min-height: calc(clamp(300px, calc(100svh - 455px), 500px) + 208px);
+  }
+}
+@media (scripting: enabled) and (max-width: 600px) {
+  #maps > .cc-body:has(> noscript:only-child) { min-height: calc(min(105vw, 460px) + 300px); }
+}
 .cc-plot:empty::before { content: "loading…"; display: block; padding-top: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); }
 .cc-meta { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); }
 
